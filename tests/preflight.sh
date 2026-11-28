@@ -3,20 +3,20 @@
 # library they share (lib/). Everything checkable without a keyboard. Prints its own
 # count -- never hardcode that number anywhere, including in a commit message.
 #
-# Split out of tests/preflight.sh on 2026-11-29, ahead of the desktop moving to a repo
-# of its own. The section numbers are the ones these checks had there (1, 2, 4c-4f),
-# because README and tests/DESKTOP-BROKEN-ON-PURPOSE.md name them by number. Sections 1
-# and 2 are COPIES of the cockpit's, cut down to what the desktop uses and scoped to
-# the desktop's paths; tests/preflight.sh scopes its own section 2 to everything else.
+# Split out of the claude-cockpit repo's tests/preflight.sh on 2026-11-29, when the
+# desktop moved to this repo of its own. The section numbers are the ones these checks
+# had there (1, 2, 4c-4f), because README and tests/BROKEN-ON-PURPOSE.md name them by
+# number. Sections 1 and 2 are COPIES of the cockpit's, cut down to what the desktop
+# uses and scoped to this repo's paths.
 #
-# THIS FILE IS DELIBERATELY bash 3.2 SAFE, like tests/preflight.sh and for its reason:
+# THIS FILE IS DELIBERATELY bash 3.2 SAFE, like the cockpit's preflight and for its reason:
 # one of its jobs is to TELL YOU brew bash is missing, which it cannot do if it needs
 # brew bash to run. No associative arrays, no mapfile, no ${x^^} in here.
 #
 # A check that cannot fail reads as coverage and is worse than none. Every section
 # below has been broken on purpose and watched to fail;
-# tests/DESKTOP-BROKEN-ON-PURPOSE.md records what was changed and what the failure
-# looked like, and tests/desktop-mutation-test.sh keeps the runnable ones.
+# tests/BROKEN-ON-PURPOSE.md records what was changed and what the failure
+# looked like, and tests/mutation-test.sh keeps the runnable ones.
 
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -31,12 +31,12 @@ sect() { printf '\n\033[1m%s\033[0m\n' "$1"; }
 BREW_PREFIX=$(brew --prefix 2>/dev/null || echo /opt/homebrew)
 BREW_BASH="$BREW_PREFIX/bin/bash"
 
-# The desktop's own paths. Section 2 lints these and the desktop's own tests; 4f's
-# reach check walks the folders.
+# The desktop's own paths. Section 2 lints these, tests/ and install.sh; 4f's reach
+# check walks the folders only, because tests/ names ~/.claude on purpose (4f's
+# cross-check and the rows that break it).
 DESK_DIRS="yabai skhd sketchybar borders btop lib"
-desk_roots() {   # every desktop folder and desktop test file that exists, absolute
-    for p in $DESK_DIRS; do [ -e "$REPO/$p" ] && printf '%s\n' "$REPO/$p"; done
-    for p in "$REPO"/tests/desktop-* "$REPO"/tests/DESKTOP-*; do [ -e "$p" ] && printf '%s\n' "$p"; done
+desk_roots() {   # every desktop folder, tests/ and install.sh that exists, absolute
+    for p in $DESK_DIRS tests install.sh; do [ -e "$REPO/$p" ] && printf '%s\n' "$REPO/$p"; done
 }
 
 # --- 1. tools -------------------------------------------------------------------
@@ -71,9 +71,10 @@ else
 fi
 
 # --- 2. every script parses -----------------------------------------------------
-# A copy of the cockpit's section 2, scoped to the desktop's paths and its own tests.
-# The reasoning behind each check is written out in full there (tests/preflight.sh);
-# what follows is the part that matters to reading the code.
+# A copy of the cockpit's section 2, scoped to this repo's paths, its tests and
+# install.sh. The reasoning behind each check is written out in full there (the
+# claude-cockpit repo's tests/preflight.sh); what follows is the part that matters to
+# reading the code.
 sect "2. every script parses"
 
 # Prefer brew bash: a script using bash 5 syntax may not even PARSE under 3.2.

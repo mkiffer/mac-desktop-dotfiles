@@ -1,17 +1,19 @@
 # The desktop's checks, broken on purpose
 
-The desktop's half of `tests/BROKEN-ON-PURPOSE.md`, split out on 2026-11-29 with the
-checks themselves: preflight 4c (the window manager), 4d (the bar), 4e (the focus
-border) and 4f (the desktop's palette and library) moved from `tests/preflight.sh` to
-`tests/desktop-preflight.sh`, section numbers kept, and their rig rows from
-`tests/mutation-test.sh` to `tests/desktop-mutation-test.sh`, names kept.
+The desktop's half of the claude-cockpit repo's `tests/BROKEN-ON-PURPOSE.md`, split
+out on 2026-11-29 with the checks themselves: preflight 4c (the window manager), 4d
+(the bar), 4e (the focus border) and 4f (the desktop's palette and library) moved from
+that repo's `tests/preflight.sh` into a desktop preflight of their own, section numbers
+kept, and their rig rows into a desktop rig, names kept. The desktop half then became
+this repo, where that preflight is `tests/preflight.sh` and that rig is
+`tests/mutation-test.sh`.
 
 **The entries below are moved, not rewritten,** so their dates and wording are the
-ones they were written with. Where one says `tests/mutation-test.sh`, the row is in
-`tests/desktop-mutation-test.sh` now. Where one says preflight for 4c-4f, it is
-`tests/desktop-preflight.sh`. Where one says the preflight baseline is red on 1b or
-6c, that was the cockpit's preflight, which these checks shared until the split; the
-desktop's baseline has neither.
+ones they were written with; only this repo's own file names were updated. Where one
+says preflight or `tests/mutation-test.sh` for 4c-4f, it means this repo's. Where one
+says the preflight baseline is red on 1b or 6c, or names a `claude/hooks/` file, that
+was the cockpit's preflight, which these checks shared until the split; this repo's
+baseline has neither.
 
 | Check | Mutation | Failure seen |
 |---|---|---|
@@ -19,10 +21,10 @@ desktop's baseline has neither.
 
 ## 2026-11-29 — the split: sections 1 and 2, copied
 
-`tests/desktop-preflight.sh` carries a copy of the cockpit's section 1, cut to the
+`tests/preflight.sh` carries a copy of the cockpit's section 1, cut to the
 tools the desktop calls (brew bash, jq, gtimeout, the font), and of section 2 (parse,
 no literal tab, no unbraced expansion before a glyph), scoped to yabai/ skhd/
-sketchybar/ borders/ btop/ lib/ and the desktop's own `tests/desktop-*` files. The
+sketchybar/ borders/ btop/ lib/ and the desktop's own test files. The
 cockpit's section 2 now walks everything else through one `cockpit_find`. A copy that
 lints the wrong files is the "applied and changed nothing" mode, so both sides were
 broken at once, in one `rsync -a` scratch copy, every change confirmed with `cmp`, and
@@ -31,16 +33,33 @@ both preflights run there. Each named only its own side's files:
 | Check | Mutation | Desktop preflight | Cockpit preflight |
 |---|---|---|---|
 | every script parses | `if then fi` appended to `sketchybar/plugins/cpu.sh` and to `claude/hooks/lib/claude-theme.sh` | `parse: sketchybar/plugins/cpu.sh` | `parse: claude/hooks/lib/claude-theme.sh` |
-| no literal tab | a tab appended to `skhd/keys.sh`, `tests/desktop-mutation-test.sh` and `claude/hooks/fleet/claude-status.sh` | `literal tabs in: skhd/keys.sh tests/desktop-mutation-test.sh` | `literal tabs in: claude/hooks/fleet/claude-status.sh` |
+| no literal tab | a tab appended to `skhd/keys.sh`, `tests/mutation-test.sh` and `claude/hooks/fleet/claude-status.sh` | `literal tabs in: skhd/keys.sh tests/mutation-test.sh` | `literal tabs in: claude/hooks/fleet/claude-status.sh` |
 | no unbraced expansion before a glyph | `X="$DESK_X` + ellipsis appended to `lib/desk-lib.sh`, `X="$CL_X` + ellipsis to `claude/hooks/fleet/claude-notify.sh` | `lib/desk-lib.sh:103: ...` | `claude/hooks/fleet/claude-notify.sh:204: ...` |
 | gtimeout present | the desktop preflight run with `PATH=/usr/bin:/bin` | `gtimeout missing` | (not run) |
 
 On the unmutated tree the two parse counts add up to the cockpit's old count plus the
-two new `tests/desktop-*.sh` files, so no script is linted twice or by neither. None of
+two new desktop test scripts, so no script is linted twice or by neither. None of
 these is a rig row. Section 2's subject is every file, which a one-anchor row cannot
 name, and section 1's is the machine's PATH, which a scratch copy does not hold.
 `jq` was not broken: this Mac's `/usr/bin/jq` is Apple's, so taking brew off PATH
 leaves one.
+
+## 2026-11-29 — the move to this repo: section 2's scope
+
+In the cockpit, section 2 found the desktop's tests by their `desktop-` and `DESKTOP-`
+prefixes, and the cockpit's own section 2 linted `install-desktop.sh`. Here the
+prefixes are gone and nothing else lints the installer, so section 2 now walks all of
+`tests/` and `install.sh` as well as the six folders. 4f's reach check still walks the
+folders only: `tests/` names `~/.claude` on purpose. The parse count went from 15 to
+16, the installer. Both were broken in one `rsync -a` scratch copy, each change
+confirmed with `cmp`:
+
+| Check | Mutation | Failure seen |
+|---|---|---|
+| every script parses, the installer included | `if then fi` appended to `install.sh` | `parse: install.sh` |
+| no literal tab, tests/ included | `x=1` and a tab appended to `tests/mutation-test.sh` | `literal tabs in: tests/mutation-test.sh` |
+
+Neither is a rig row, for the reason given above.
 
 ## 2026-09-27 — preflight 4c, the window manager
 
@@ -80,7 +99,7 @@ The two 1b rows of this entry stay in `tests/BROKEN-ON-PURPOSE.md`, with 1b.
 |---|---|---|
 | every app chord has English | keys-sheet.sh `*"/usr/bin/open -a "*)` → `*"/usr/bin/open -a XX"*)` | `keys sheet has no English for: /usr/bin/open -a "Google Chrome"` |
 
-This row is `keys-app` in `tests/desktop-mutation-test.sh`.
+This row is `keys-app` in `tests/mutation-test.sh`.
 
 ### 2026-10-08 — 4c, a wallpaper click does not reveal the desktop
 

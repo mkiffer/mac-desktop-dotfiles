@@ -4,12 +4,13 @@
 # anything that is not already one of our links -- a real file at a target is your
 # config, and losing it silently is not a thing an installer gets to do.
 #
-# The same semantics as install.sh, which links the cockpit half. The repo is the
-# source of truth and the live paths are links into it; there is no sync script.
+# The same semantics as the claude-cockpit repo's install.sh, which links the cockpit
+# half; this one was split out of it. The repo is the source of truth and the live
+# paths are links into it; there is no sync script.
 #
 # It does NOT create skhd/local.skhdrc or yabai/local.yabairc. Measured from skhd
 # 0.3.9's parse.c: a missing `.load` file costs one warning in skhd's log and nothing
-# else, and yabairc sources its file only if it is readable (DESKTOP-README decision
+# else, and yabairc sources its file only if it is readable (README decision
 # 28). It says when one is absent, because those are the keys for this Mac's own apps.
 #
 # bash 3.2 safe, for the same reason preflight is: it has to be able to run before
@@ -103,4 +104,4 @@ for f in skhd/local.skhdrc yabai/local.yabairc; do
     fi
 done
 
-printf '\n  Then: bash tests/desktop-preflight.sh\n\n'
+printf '\n  Then: bash tests/preflight.sh\n\n'

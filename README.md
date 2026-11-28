@@ -4,7 +4,7 @@ A personal macOS setup, published for reference. It is one Mac's window manager,
 keyboard and bar, and the decisions below were measured on that Mac: read them for
 the reasoning rather than as instructions for yours.
 
-**`install-desktop.sh` replaces config paths with symlinks into this repo.** It links
+**`install.sh` replaces config paths with symlinks into this repo.** It links
 `~/.config/yabai`, `~/.config/skhd`, `~/.config/sketchybar`, `~/.config/borders` and
 `~/.config/btop/themes`, so an edit here is live at once. It refuses to overwrite a
 real file or directory at any of those paths, and repoints a link that is not its own
@@ -20,18 +20,20 @@ cp yabai/local.yabairc.example yabai/local.yabairc
 ```
 
 Without them nothing breaks: the keys they hold are simply absent, and
-`install-desktop.sh` says which file is missing.
+`install.sh` says which file is missing.
 
-This is the desktop half of `claude-cockpit`, split out of it in 2026-11. The decision
-numbers are that README's, kept as they were, so a comment that says "decision 22"
-still finds its entry. `DESKTOP-MANUAL-TEST.md` holds the checks that need a human.
+This was the desktop half of the separate `claude-cockpit` repo until it was split
+out in 2026-11. The decisions keep the numbers they had in that repo's README, so a
+comment that says "decision 22" finds its entry below; a number missing here (24 and
+25, the editor window) is one that stayed with the cockpit. `MANUAL-TEST.md` holds
+the checks that need a human.
 
 ## Decisions
 
 ### Settled 2026-09-27: the window manager
 
 A second interview, after yabai was installed. `yabai/yabairc` and `skhd/skhdrc` are
-linked into `~/.config` by `install-desktop.sh`; preflight 4c holds the lines below.
+linked into `~/.config` by `install.sh`; preflight 4c holds the lines below.
 
 16. **Option is the key beside Space, and the keyboard's own switch puts it there.**
     The Keychron K2 HE in Windows mode sends Ctrl, Win, Alt along the bottom row,
@@ -57,7 +59,7 @@ linked into `~/.config` by `install-desktop.sh`; preflight 4c holds the lines be
 19. **SIP is partly off, for yabai's scripting addition, and the addition loads ONLY
     AFTER `yabai/patch-sa-abi.sh`.** Reversed on 2026-09-28; it was "SIP stays on".
     `csrutil enable --without fs --without debug --without nvram` plus the
-    `-arm64e_preview_abi` boot argument, per yabai's wiki (DESKTOP-MANUAL-TEST Round 6a, with
+    `-arm64e_preview_abi` boot argument, per yabai's wiki (MANUAL-TEST Round 6a, with
     the undo). Both are in effect: `csrutil status` reads "unknown (Custom
     Configuration)" with filesystem, debugging and NVRAM protections disabled, and
     `sysctl kern.bootargs` shows the flag. The
@@ -207,15 +209,15 @@ linked into `~/.config` by `install-desktop.sh`; preflight 4c holds the lines be
 
 ## Theme
 
-The palette is the cockpit's **Outback Dusk**; `claude-cockpit`'s README has the
-whole table. sketchybar, borders, btop and the keys sheet take it from
-`lib/desk-lib.sh`, a copy of the `CT_` lines in the cockpit's
+The palette is **Outback Dusk**, from the separate `claude-cockpit` repo, whose README
+has the whole table. sketchybar, borders, btop and the keys sheet take it from
+`lib/desk-lib.sh`, a copy of the `CT_` lines in that repo's
 `claude/hooks/lib/claude-theme.sh`, so that the desktop works without the cockpit
 installed. Preflight 4f compares the copy with `~/.claude/hooks/lib/claude-theme.sh`
 when that file exists, and skips when it does not.
 
 **btop** has `btop/themes/outback-dusk.theme`, which uses only palette hexes, so preflight
-section 4f checks it against `lib/desk-lib.sh`. `install-desktop.sh` links the *themes
+section 4f checks it against `lib/desk-lib.sh`. `install.sh` links the *themes
 directory*, not `btop.conf`: btop rewrites its config on every exit, so a linked config
 would mean btop writing into the repo. The one line that selects the theme, `color_theme =
 "outback-dusk"`, lives in the user's `~/.config/btop/btop.conf`.
@@ -248,7 +250,7 @@ and running. The threads left open, in the order they matter:
 1. **`yabai/yabairc`'s 5-point gaps are the user's own change** (from 2 and 1), made
    live on 2026-09-28 and committed with this list. Keep them.
 2. **Every `brew upgrade yabai` needs two things re-run** by hand, in a real pane:
-   DESKTOP-MANUAL-TEST Round 6a step 5 (the sudoers hash) and `sudo yabai/patch-sa-abi.sh &&
+   MANUAL-TEST Round 6a step 5 (the sudoers hash) and `sudo yabai/patch-sa-abi.sh &&
    sudo yabai --load-sa` (decision 19). Until both are done, window dimming stops.
 3. **Borders, for the user to choose.** With the gap at 5 there is room to outline
    inactive windows. Proposed: the focused window's border at 3pt `CT_ORANGE`, and the
@@ -265,7 +267,7 @@ and running. The threads left open, in the order they matter:
    `~/Library/Application Support/Code/User/settings.json` is the user's own, like
    `~/.config/nvim`, and nothing was written. **Ask before editing it.** Colour
    overrides there would be one more copy of the palette, which preflight cannot see.
-6. **DESKTOP-MANUAL-TEST Round 6a step 7 is unticked.** Ctrl-Opt-N following its window,
+6. **MANUAL-TEST Round 6a step 7 is unticked.** Ctrl-Opt-N following its window,
    and a click on a space in the bar, both need a real key and a real click.
    Screenshots work: `screencapture -x` after the user granted Screen Recording on
    2026-09-28.

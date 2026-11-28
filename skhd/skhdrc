@@ -88,9 +88,9 @@ ctrl + alt - 5 : $HOME/.config/skhd/to-space.sh 5
 # --- apps --------------------------------------------------------------------------
 # `open -a` focuses the app if it is running and launches it if not, so a second press
 # does nothing new. If its window is on another space, macOS goes to that space.
-# b browser, c Claude, s settings, i iTerm (whose first window is the cockpit:
-# iterm/cockpit-window.sh). The names are the .app bundles' in /Applications; a
-# wrong one makes `open` fail with nothing on screen.
+# b browser, c Claude, s settings, i iTerm (whose first window is the cockpit: the
+# claude-cockpit repo's iterm/cockpit-window.sh). The names are the .app bundles' in
+# /Applications; a wrong one makes `open` fail with nothing on screen.
 ctrl + alt - b : /usr/bin/open -a "Google Chrome"
 ctrl + alt - c : /usr/bin/open -a "Claude"
 
@@ -109,7 +109,8 @@ ctrl + alt - s : /usr/bin/open -a "System Settings"
 ctrl + alt - i : /usr/bin/open -a "iTerm"
 
 # A plain shell in a new iTerm2 window, never the cockpit (plain-window.sh).
-# Cmd-N in iTerm gives the cockpit when no window shows it (iterm/cockpit-window.sh).
+# Cmd-N in iTerm gives the cockpit when no window shows it (claude-cockpit's
+# iterm/cockpit-window.sh).
 ctrl + alt - return : $HOME/.config/skhd/plain-window.sh
 
 # btop: focuses its window if one is open, else opens it (btop-window.sh). m monitor.

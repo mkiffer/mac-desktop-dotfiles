@@ -1,4 +1,4 @@
-# Working in the desktop half
+# Working in this repo
 
 Every line here either prevents damage or says where to look. **Nothing here is a
 summary** — this file is loaded into every session, so anything restated becomes a
@@ -7,18 +7,18 @@ second place for it to drift. Facts live in one place and this file points at it
 ## Start here
 
 ```bash
-bash tests/desktop-preflight.sh
+bash tests/preflight.sh
 ```
 
 It prints its own pass count. **Do not hardcode that number anywhere**, including
-here. If it is clean, `DESKTOP-README.md`'s **Status** section says what is open;
-`DESKTOP-MANUAL-TEST.md` holds the checks that need a human. The decisions are
-numbered in `DESKTOP-README.md` and the comments cite them by number.
+here. If it is clean, `README.md`'s **Status** section says what is open;
+`MANUAL-TEST.md` holds the checks that need a human. The decisions are
+numbered in `README.md` and the comments cite them by number.
 
 ## The repo IS the machine
 
 `~/.config/yabai`, `~/.config/skhd`, `~/.config/sketchybar`, `~/.config/borders` and
-`~/.config/btop/themes` are **symlinks into this repo** — `install-desktop.sh` made
+`~/.config/btop/themes` are **symlinks into this repo** — `install.sh` made
 them. An edit is live on the next reload, and `git checkout` is the undo. Which
 reload each one needs is at the top of its file.
 
@@ -34,7 +34,7 @@ not parse takes every chord in skhdrc with it; decision 28 says why.
 
 macOS ships bash **3.2**. Every script here is `#!/opt/homebrew/bin/bash`, because
 launchd starts yabai, skhd, sketchybar and borders with a bare environment.
-`tests/desktop-preflight.sh` and `install-desktop.sh` are the exceptions and must stay
+`tests/preflight.sh` and `install.sh` are the exceptions and must stay
 3.2-safe: their job includes running before brew bash exists.
 
 ## Every binary by absolute path under launchd
@@ -68,12 +68,12 @@ same holds for any hotkey set in Raycast's own store, which no check can see
 ## Check for the lock screen before debugging
 
 A locked Mac stops skhd at start and can empty yabai's list queries.
-`DESKTOP-README.md`'s **The lock screen** has what it looks like. Unlock, then debug.
+`README.md`'s **The lock screen** has what it looks like. Unlock, then debug.
 
 ## A check that cannot fail is worse than none
 
-`tests/DESKTOP-BROKEN-ON-PURPOSE.md` records every check here being made to fail by
-breaking its subject, and `tests/desktop-mutation-test.sh` re-runs those mutations.
+`tests/BROKEN-ON-PURPOSE.md` records every check here being made to fail by
+breaking its subject, and `tests/mutation-test.sh` re-runs those mutations.
 **Add to both whenever you add a check**, and confirm the mutation actually landed.
 A check turns out to be inert when the mutation did not apply, when it applied and
 changed nothing, when the harness destroyed the subject before the assertion, or when

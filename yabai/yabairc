@@ -87,10 +87,11 @@ $Y -m rule --add app='^Finder$' title='^(Copy|Move|Delete|Connect|Info)' manage=
 $Y -m rule --add app='^iTerm2$' title='^Settings'                   manage=off
 $Y -m rule --add app='^Google Chrome$' title='^Picture in Picture$' manage=off
 
-# This Mac's own rules (here a VPN client's status window, decision 25) are in
-# local.yabairc beside this file, which git ignores; local.yabairc.example shows the
-# form. Found by this script's own path, not $HOME: yabai runs it as
-# `sh -c ~/.config/yabai/yabairc`, so that directory is the link into this repo.
+# This Mac's own rules (here a VPN client's status window, decision 25 in the
+# claude-cockpit repo's README) are in local.yabairc beside this file, which git
+# ignores; local.yabairc.example shows the form. Found by this script's own path, not
+# $HOME: yabai runs it as `sh -c ~/.config/yabai/yabairc`, so that directory is the
+# link into this repo.
 # Sourced, not run, so it has $Y; absent, it is skipped. Preflight 4c parses it.
 [ -r "${BASH_SOURCE[0]%/*}/local.yabairc" ] && source "${BASH_SOURCE[0]%/*}/local.yabairc"
 

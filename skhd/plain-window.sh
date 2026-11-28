@@ -4,8 +4,9 @@
 #   plain-window.sh        open one
 #
 # Always plain, even when the cockpit has no window: the profile command
-# (iterm/cockpit-window.sh) is replaced for this one window, so the cockpit stays what
-# Cmd-N and the Dock give you. Same default profile, so the same colours and font.
+# (claude-cockpit's iterm/cockpit-window.sh) is replaced for this one window, so the
+# cockpit stays what Cmd-N and the Dock give you. Same default profile, so the same
+# colours and font.
 #
 # If iTerm is not running it is LAUNCHED FIRST, with `open`, and this waits for it to
 # answer AppleScript before asking for the window. Without this, the chord did nothing
@@ -14,8 +15,9 @@
 # beside it. Ctrl-Opt-I (skhdrc) is iTerm alone.
 #
 # skhd runs this under launchd: no tty, no /opt/homebrew/bin on PATH. Creating an
-# iTerm window took 3.5s when measured (README, decision 24), and a held chord
-# auto-repeats, so the lock EXITS rather than queues: one window per press.
+# iTerm window took 3.5s when measured (the claude-cockpit repo's README, decision
+# 24), and a held chord auto-repeats, so the lock EXITS rather than queues: one window
+# per press.
 
 STATE="$HOME/.cache/cockpit-plain-window"
 /bin/mkdir -p "${STATE%/*}" || exit 1

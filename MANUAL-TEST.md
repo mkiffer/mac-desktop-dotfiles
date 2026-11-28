@@ -1,14 +1,14 @@
 # Manual acceptance run — the desktop
 
 Everything in the desktop half that needs a real key, a real click or Recovery. Run
-`bash tests/desktop-preflight.sh` first and only come here if it is clean. Decision
-numbers are `DESKTOP-README.md`'s.
+`bash tests/preflight.sh` first and only come here if it is clean. Decision
+numbers are `README.md`'s.
 
 ## Round 0 — the app keys, once
 
 - [ ] **Ctrl-Opt-B / C / S** bring Chrome, Claude and System Settings forward, and
       **Ctrl-Opt-V / W** the VPN client and the remote-desktop app named in
-      `skhd/local.skhdrc` (gitignored; DESKTOP-README decision 28), launching any that are not
+      `skhd/local.skhdrc` (gitignored; README decision 28), launching any that are not
       running. All five are on the keys sheet, Ctrl-Opt-/, in its *apps* section.
       **Ctrl-Opt-Return** opens a plain terminal from any app.
       **Ctrl-Opt-G** flips the window gaps between large and small, and back.
@@ -24,7 +24,7 @@ worth opening for a test. So this one is by hand.
 - [ ] Inside tmux, `Alt-h` / `Alt-l` still move between panes. skhd must not have
       taken them; preflight 4c checks the file, and this checks the keyboard.
 - [ ] `Ctrl-Opt-f` fills the screen and returns; Ctrl-drag moves a window.
-- [ ] From the Moonlander (DESKTOP-README decision 17): the right middle thumb plus the left
+- [ ] From the Moonlander (README decision 17): the right middle thumb plus the left
       green thumb and `h`/`l` move focus; Esc/Hyper and `h`/`l` swap; the left red
       thumb, once Oryx makes it Meh, and `h`/`l` warp; and Option-Shift-] types `’`
       in a text field again.
@@ -34,11 +34,11 @@ worth opening for a test. So this one is by hand.
       **Meh-h** on the leftmost brings it back. Checked 2026-11-08 by script and by a
       synthesized Meh-l through skhd; the Moonlander's own thumb is still yours.
 - [ ] From Chrome, with no terminal in front, `Ctrl-Opt-/` shows the keys sheet in
-      the middle of the screen, and `Esc` closes it (DESKTOP-README decision 27). On
+      the middle of the screen, and `Esc` closes it (README decision 27). On
       2026-10-03 this passed through skhd with chords sent by `osascript` System
       Events from a Claude Code pane, so on this Mac that route does reach skhd.
       This step is for a real keyboard, and for the iPad.
-- [ ] **The local files took** (DESKTOP-README decision 28), after `skhd --restart-service`
+- [ ] **The local files took** (README decision 28), after `skhd --restart-service`
       and `yabai --restart-service`: `Ctrl-Opt-V` and `Ctrl-Opt-W` open the two apps
       in `skhd/local.skhdrc`; `grep 'load directive' /tmp/skhd_$USER.err.log` finds
       no "could not open file" line from this restart; and the VPN client's window
@@ -82,10 +82,10 @@ Then, in a session here:
        echo "$(whoami) ALL=(root) NOPASSWD: sha256:$(shasum -a 256 /opt/homebrew/bin/yabai | cut -d " " -f 1) /opt/homebrew/bin/yabai --load-sa" | sudo tee /private/etc/sudoers.d/yabai
        ```
 6. [ ] The addition loads. Without step 6a every attempt fails with
-       `(os/kern) protection failure` in `/tmp/yabai_mk.err.log` (DESKTOP-README decision 19).
+       `(os/kern) protection failure` in `/tmp/yabai_mk.err.log` (README decision 19).
        6a, in a real pane, and again after every `brew upgrade yabai`:
        ```
-       sudo ~/projects/claude-cockpit/yabai/patch-sa-abi.sh && sudo yabai --load-sa
+       sudo ~/projects/mac-desktop-dotfiles/yabai/patch-sa-abi.sh && sudo yabai --load-sa
        ```
        Then `yabai -m window --opacity 0.9` returns 0 rather than "an error with the
        scripting-addition", and unfocused windows are dimmed. Both confirmed on
@@ -99,7 +99,7 @@ for the patched loader. An Apple Store repair also re-enables SIP.
 
 ## Rolling back
 
-The links `install-desktop.sh` made, and the services that read them:
+The links `install.sh` made, and the services that read them:
 
 ```bash
 rm ~/.config/yabai ~/.config/skhd ~/.config/sketchybar ~/.config/borders ~/.config/btop/themes

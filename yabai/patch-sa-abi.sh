@@ -1,7 +1,7 @@
 #!/opt/homebrew/bin/bash
 # Make yabai's scripting addition injectable into the Dock on macOS 15 (README
 # decision 19). Run as root, then `sudo yabai --load-sa`:
-#     sudo ~/projects/claude-cockpit/yabai/patch-sa-abi.sh && sudo yabai --load-sa
+#     sudo ~/projects/mac-desktop-dotfiles/yabai/patch-sa-abi.sh && sudo yabai --load-sa
 #
 # WHY: the osax loader's arm64e slice is built with pointer-auth ABI v1 (caps 0x81)
 # and Dock.app is ABI v0 (caps 0x80). The kernel refuses v1 code into a v0 process,

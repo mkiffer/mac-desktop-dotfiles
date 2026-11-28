@@ -12,8 +12,9 @@
 # theme is btop's own (btop/themes, picked in ~/.config/btop/btop.conf).
 #
 # skhd runs this under launchd: no tty, no /opt/homebrew/bin on PATH. Creating an
-# iTerm window took 3.5s when measured (README, decision 24), and a held chord
-# auto-repeats, so the lock EXITS rather than queues: one window per press.
+# iTerm window took 3.5s when measured (the claude-cockpit repo's README, decision
+# 24), and a held chord auto-repeats, so the lock EXITS rather than queues: one window
+# per press.
 
 STATE="$HOME/.cache/cockpit-btop-window"
 /bin/mkdir -p "${STATE%/*}" || exit 1
