@@ -1,29 +1,27 @@
 #!/opt/homebrew/bin/bash
-# THE KEYS SHEET'S TEXT: what keys-panel.js draws, read from the configs at the press.
+# Prints the keys sheet's rows for keys-sheet-panel.js to draw (decision 13).
 #
-#   keys-sheet.sh            prints the sheet, one record per line
+# Nothing here is a list of keys. The chords come from skhdrc (and the local file it
+# .loads), the mouse from yabairc, and space switching from macOS's preferences, at
+# every press. So the sheet cannot show a chord that no longer exists.
 #
-# NOTHING HERE IS A LIST OF KEYS. The chords come from skhdrc (and the local file it
-# .loads, skhd_lines below), the mouse from
-# yabairc, and the space switching from macOS's own preferences, every time the
-# panel opens. So an edit to skhdrc is on the sheet at the next press, and the sheet
-# cannot describe a binding that no longer exists.
+# What is here is the English for each command. A command the table in describe()
+# does not know still appears, as "? <command>". Preflight section 3 fails on any
+# "? " row and on any chord the sheet drops, so keep describe() up with skhdrc.
 #
-# What IS here is the English for each yabai command. A binding whose command this
-# table does not know still appears, with "? " and the command itself as its
-# description: missing from the sheet is the failure this file exists to prevent.
-# Preflight 4c fails on any "? " row, so the table is kept up with skhdrc.
-#
-# Records, '|' separated, because no chord or description contains one:
-#   S|section title                skhdrc's "# --- title ---" headers
+# Output, one record per line, '|'-separated (no chord or description contains one):
+#   S|section title                from skhdrc's "# --- title ---" headers
 #   K|mods|keys|description        mods and keys already as glyphs
+#
+# The environment can point it at other files, which preflight uses:
+# KEYS_SKHDRC, KEYS_YABAIRC, KEYS_HOTKEYS.
 
 SKHD_DIR="${BASH_SOURCE[0]%/*}"
 SKHDRC="${KEYS_SKHDRC:-$SKHD_DIR/skhdrc}"
 YABAIRC="${KEYS_YABAIRC:-$SKHD_DIR/../yabai/yabairc}"
 HOTKEYS="${KEYS_HOTKEYS:-$HOME/Library/Preferences/com.apple.symbolichotkeys.plist}"
 
-# The glyphs macOS prints in its own menus, in the order it prints them.
+# Modifier glyphs in the order macOS prints them in its menus.
 mods_glyphs() {
     local m out=""
     for m in ctrl alt shift cmd; do
@@ -47,8 +45,8 @@ key_glyph() {
     esac
 }
 
-# describe <command> -> the English. The first yabai call on the line is the one
-# that names the action; the rest (a focus after a move, the bar's trigger) follow it.
+# describe <command> -> its English. Only the part before the first `;` is matched:
+# that call names the action, and anything after it is follow-up.
 describe() {
     local c="$1" y
     y="${c%%;*}"
@@ -66,24 +64,23 @@ describe() {
         *"--toggle split"*)          printf 'side-by-side ⇄ stacked' ;;
         *"space --rotate"*)          printf 'rotate layout 90°' ;;
         *"window --space "*)         printf 'send window to space, follow' ;;
-        *"to-space.sh "*)            printf 'send window to space, follow' ;;
+        *"send-to-space.sh "*)       printf 'send window to space, follow' ;;
         *"warp-or-space.sh "*)       printf 'warp, else carry to next space' ;;
-        *"gaps.sh"*)                 printf 'gaps large ⇄ small' ;;
+        *"toggle-gaps.sh"*)          printf 'gaps large ⇄ small' ;;
         *"--restart-service"*)       printf 'restart yabai' ;;
-        *"keys.sh"*)                 printf 'this sheet' ;;
+        *"keys-sheet-toggle.sh"*)    printf 'this sheet' ;;
         *"plain-window.sh"*)         printf 'new plain terminal' ;;
-        *"btop-window.sh"*)         printf 'btop' ;;
+        *"btop-window.sh"*)          printf 'btop' ;;
         *"/usr/bin/open -a "*)       y="${y#*open -a }"; y="${y//\"/}"; printf '%s' "$y" ;;
         *)                           printf "? %s" "${c#/opt/homebrew/bin/}" ;;
     esac
 }
 
-# skhd_lines <file> [depth] -> the file's lines, each `.load "<file>"` replaced by that
-# file's, in place: that is how skhdrc brings in this Mac's own app keys (local.skhdrc,
-# gitignored), and in place keeps them in the section the .load sits in. Resolved as
-# skhd 0.3.9 does (parse.c): a path not starting with / is relative to the directory
-# of the file that names it. Unreadable is skipped, as skhd only warns. The depth
-# bound is ours; skhd has none, and a file that loads itself would never finish here.
+# skhd_lines <file> [depth] -> the file's lines, with each `.load "<file>"` replaced
+# in place by that file's lines, so loaded chords stay in the section that loads
+# them. Paths resolve as skhd 0.3.9's parse.c does: relative to the directory of the
+# file that names them. An unreadable file is skipped, as skhd only warns. skhd has
+# no depth limit; the limit here stops a file that loads itself.
 skhd_lines() {
     local file="$1" depth="${2:-0}" line target dir=.
     [[ "$file" == */* ]] && dir="${file%/*}"
@@ -98,8 +95,8 @@ skhd_lines() {
     done < "$file"
 }
 
-# Rows with the same modifiers and description become one row, keys side by side:
-# the four focus chords are "⌥⇧ h j k l", not four lines. In skhdrc's order.
+# Chords with the same modifiers and description share one row, keys side by side:
+# the four focus chords become "⌃⌥ h j k l". Rows keep skhdrc's order.
 emit_skhd() {
     local line lhs cmd mods key desc id
     local -a order=()
@@ -129,8 +126,8 @@ emit_skhd() {
     flush_skhd
 }
 
-# Prints the rows gathered since the last section header, and forgets them. Reads
-# and clears emit_skhd's locals, which bash's dynamic scope hands down.
+# Prints the rows gathered since the last section header and clears them. It reads
+# emit_skhd's locals `order` and `keys` through bash's dynamic scope.
 flush_skhd() {
     local id
     for id in "${order[@]}"; do
@@ -139,7 +136,7 @@ flush_skhd() {
     order=(); keys=()
 }
 
-# yabai's mouse chords, from the one line that names the modifier.
+# yabai's mouse actions, from the line in yabairc that names the modifier.
 emit_mouse() {
     local mm
     mm=$(grep -E '^[^#]*config[[:space:]]+mouse_modifier' "$YABAIRC" 2>/dev/null | awk '{print $NF}')
@@ -151,12 +148,12 @@ emit_mouse() {
     printf 'K|%s|drag onto a window|swap the two\n' "$mm"
 }
 
-# macOS's "Switch to Desktop N": hotkey ids 118 onward, Ctrl-N by default. Counts the
-# run of enabled ones from 1, which is the run a hand can use without looking.
+# macOS's "Switch to Desktop N" hotkeys are ids 118 onward, Ctrl-N by default. Counts
+# the enabled run from 1.
 emit_spaces() {
     local i n=0 on
     for i in 118 119 120 121 122 123 124 125 126; do
-        on=$(gtimeout 2 /usr/bin/plutil -extract "AppleSymbolicHotKeys.$i.enabled" raw -o - "$HOTKEYS" 2>/dev/null)
+        on=$(/opt/homebrew/bin/gtimeout 2 /usr/bin/plutil -extract "AppleSymbolicHotKeys.$i.enabled" raw -o - "$HOTKEYS" 2>/dev/null)
         [ "$on" = true ] || break
         n=$((n + 1))
     done

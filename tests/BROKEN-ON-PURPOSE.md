@@ -1,19 +1,30 @@
-# The desktop's checks, broken on purpose
+# Every check, broken on purpose
 
-The desktop's half of the claude-cockpit repo's `tests/BROKEN-ON-PURPOSE.md`, split
-out on 2026-11-29 with the checks themselves: preflight 4c (the window manager), 4d
-(the bar), 4e (the focus border) and 4f (the desktop's palette and library) moved from
-that repo's `tests/preflight.sh` into a desktop preflight of their own, section numbers
-kept, and their rig rows into a desktop rig, names kept. The desktop half then became
-this repo, where that preflight is `tests/preflight.sh` and that rig is
-`tests/mutation-test.sh`.
+Each check in `tests/preflight.sh` has been made to fail by breaking its subject, and
+this file records what was changed and what the failure looked like.
+`tests/mutation-test.sh` re-runs every mutation that can be automated; the rest were
+done by hand and say why.
 
-**The entries below are moved, not rewritten,** so their dates and wording are the
-ones they were written with; only this repo's own file names were updated. Where one
-says preflight or `tests/mutation-test.sh` for 4c-4f, it means this repo's. Where one
-says the preflight baseline is red on 1b or 6c, or names a `claude/hooks/` file, that
-was the cockpit's preflight, which these checks shared until the split; this repo's
-baseline has neither.
+**This file is a log, so older entries keep the names they were written with.** The
+current names:
+
+| In older entries | Now |
+|---|---|
+| preflight 4c / 4d / 4e / 4f | sections 3 / 4 / 5 / 6 |
+| README decision 16, 17, 18, 19, 20, 21, 22, 23, 27, 28 | `docs/decisions.md` 1, 2, 5, 6, 3, 4, 11, 12, 13, 14-15 (map at its end) |
+| `skhd/keys.sh` | `skhd/keys-sheet-toggle.sh` |
+| `skhd/keys-sheet.sh` | `skhd/keys-sheet-rows.sh` |
+| `skhd/keys-panel.js` | `skhd/keys-sheet-panel.js` |
+| `skhd/to-space.sh` | `skhd/send-to-space.sh` |
+| `skhd/gaps.sh` | `skhd/toggle-gaps.sh` |
+| `yabai/patch-sa-abi.sh` | `yabai/patch-scripting-addition.sh` |
+| `sketchybar/plugins/update.sh` | `sketchybar/plugins/spaces-and-app.sh` |
+| `argb` (in each file) | `desk_argb` (in `lib/desk-lib.sh`) |
+
+The entries before the split were moved here from the claude-cockpit repo's
+`tests/BROKEN-ON-PURPOSE.md` on 2026-11-29, unrewritten. Where one says the
+preflight baseline is red on 1b or 6c, or names a `claude/hooks/` file, that was the
+cockpit's preflight, which these checks shared until the split.
 
 | Check | Mutation | Failure seen |
 |---|---|---|
@@ -284,3 +295,35 @@ rather than passing, so a `find` that stopped matching cannot pass them.
 - `borders-hex` anchored on `active_color="$(argb "$CT_BLUE")"`. The focused colour has
   been `CT_ORANGE` since the Outback Dusk palette, so the anchor matched nothing. The
   table above already said `CT_ORANGE`, so the prose had moved on and the rig had not.
+
+---
+
+## 2026-11-29 — the clarity review: renames, one check replaced
+
+Files, functions and preflight sections were renamed (table at the top), and
+`argb` moved into `lib/desk-lib.sh` as `desk_argb`. Every rig row whose anchor named
+an old file or `argb` was re-anchored: `keys-drop`, `keys-app`, `keys-follow`,
+`keys-relative` (now `keys-sheet-rows.sh`), `sb-relpath` (now `spaces-and-app.sh`),
+`borders-hex`, `desk-name`, `sb-hex` (now `desk_argb`), and `desk-reach` (now the
+`sketchybar-spaces` lock, expecting `code reaches into the cockpit`, since section 6's
+messages lost their `desktop:` prefix).
+
+**One check removed, one added.** The keys sheet used to parse `lib/desk-lib.sh`'s
+`CT_` lines with sed, from a path held in `keys.sh`'s `THEME` default, and preflight
+read that default back (`keys-theme`). The toggle now sources `desk-lib.sh` and
+writes the palette from `${!CT_@}`, so the sed and its path are gone and the check's
+subject with them. The toggle is now covered by section 6's general rule that every
+script using the library sources it from its own path:
+
+| Check | Mutation | Failure seen |
+|---|---|---|
+| the toggle sources desk-lib.sh from its own path (`keys-palette`) | `keys-sheet-toggle.sh`'s `../lib/desk-lib.sh` → `../../lib/desk-lib.sh` | `skhd/keys-sheet-toggle.sh sources ../../lib/desk-lib.sh, which is not lib/desk-lib.sh from there` |
+
+`plain-window.sh`, `btop-window.sh` and `send-to-space.sh` also source the library
+now (for `desk_lock`, `desk_ensure_iterm` and `DESK_CACHE`), so section 6's source
+check covers 9 scripts, up from 5.
+
+The whole rig was run on the result in the review worktree, with a temporary
+`skhd/local.skhdrc` copied from the example so `keys-follow` and `keys-relative` had
+something to drop: 30 killed, 0 not. Without that file those two report SURVIVED, as
+the rig's header says they should.

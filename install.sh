@@ -1,20 +1,17 @@
 #!/usr/bin/env bash
-# Create the symlinks that put the desktop half of this repo live: yabai, skhd,
-# sketchybar, borders and btop's themes. Idempotent, and it REFUSES to clobber
-# anything that is not already one of our links -- a real file at a target is your
-# config, and losing it silently is not a thing an installer gets to do.
+# Links this repo's configs into ~/.config: yabai, skhd, sketchybar, borders and
+# btop's themes. The repo is the source of truth and there is no sync step, so an
+# edit here is live on the next reload.
 #
-# The same semantics as the claude-cockpit repo's install.sh, which links the cockpit
-# half; this one was split out of it. The repo is the source of truth and the live
-# paths are links into it; there is no sync script.
+# Idempotent. It never overwrites a real file or directory at a target, and it
+# repoints a symlink that is not its own only with --force.
 #
-# It does NOT create skhd/local.skhdrc or yabai/local.yabairc. Measured from skhd
-# 0.3.9's parse.c: a missing `.load` file costs one warning in skhd's log and nothing
-# else, and yabairc sources its file only if it is readable (README decision
-# 28). It says when one is absent, because those are the keys for this Mac's own apps.
+# It does not create skhd/local.skhdrc or yabai/local.yabairc (decision 15). Without
+# them the keys and rules they hold are simply absent, so it only says which is
+# missing.
 #
-# bash 3.2 safe, for the same reason preflight is: it has to be able to run before
-# `brew install bash` has.
+# bash 3.2 safe, like tests/preflight.sh: it must run before brew bash is installed,
+# to say that it is missing.
 
 set -u
 REPO=$(cd "$(dirname "$0")" && pwd)
@@ -34,10 +31,8 @@ printf '  repo         %s\n' "$REPO"
 printf '  brew prefix  %s\n' "$BREW_PREFIX"
 
 # --- prerequisites --------------------------------------------------------------
-# yabairc, sketchybarrc, bordersrc and every helper script name bash 5 by ABSOLUTE
-# PATH in their shebangs, because launchd starts them with a bare environment. So
-# the prefix baked into the shebangs has to be the real one -- Apple Silicon is
-# /opt/homebrew, Intel is /usr/local.
+# Every script's shebang names brew bash by absolute path (/opt/homebrew on Apple
+# Silicon), so the prefix in the shebangs must be the real one.
 if [ ! -x "$BREW_BASH" ]; then
     stop "MISSING" "no bash at $BREW_BASH -- run: brew install bash"
     printf '\n  Nothing installed.\n\n'
@@ -47,7 +42,7 @@ shebang=$(head -1 "$REPO/lib/desk-lib.sh")
 if [ "$shebang" != "#!$BREW_BASH" ]; then
     stop "MISMATCH" "shebangs say '${shebang#\#!}' but brew bash is at $BREW_BASH"
     note "Retarget them before installing:"
-    note "  grep -rl '^#!.*/bin/bash' $REPO --include='*.sh' | xargs perl -pi -e 's{^#!.*/bin/bash}{#!$BREW_BASH}'"
+    note "  grep -rlI --exclude-dir=.git '^#!.*/bin/bash' $REPO | xargs perl -pi -e 's{^#!.*/bin/bash}{#!$BREW_BASH}'"
     printf '\n  Nothing installed.\n\n'
     exit 1
 fi
@@ -55,10 +50,10 @@ fi
 mkdir -p ~/.config
 
 # --- links ----------------------------------------------------------------------
-# src-in-repo  ->  live path. A target whose source does not exist is skipped.
+# link <path in repo> <live path>. A source that does not exist is skipped.
 link() {
     src="$REPO/$1"; dst="$2"
-    if [ ! -e "$src" ]; then note "skip     $2  (not built yet)"; return; fi
+    if [ ! -e "$src" ]; then note "skip     $2  (not in this checkout)"; return; fi
 
     if [ -L "$dst" ]; then
         cur=$(readlink "$dst")
@@ -82,20 +77,17 @@ link() {
 }
 
 printf '\n'
-# The window manager. Directories, not files: yabai and skhd each look for their
-# config inside ~/.config/<name>/, and neither existed before this repo.
+# Whole directories: each tool looks for its config inside ~/.config/<name>/.
 link yabai                         ~/.config/yabai
 link skhd                          ~/.config/skhd
 link sketchybar                    ~/.config/sketchybar
 link borders                       ~/.config/borders
-# btop: the THEMES directory only. btop.conf is btop's own file -- it rewrites it
-# on every exit, so a link would have btop writing into the repo.
+# btop: the themes directory only. btop rewrites btop.conf on every exit, so a linked
+# btop.conf would have btop writing into the repo.
 mkdir -p ~/.config/btop
 link btop/themes                    ~/.config/btop/themes
 
 # --- this Mac's own app keys ----------------------------------------------------
-# Gitignored, so a fresh clone has neither. Nothing breaks without them; the keys
-# they hold are simply absent.
 printf '\n'
 for f in skhd/local.skhdrc yabai/local.yabairc; do
     if [ ! -e "$REPO/$f" ]; then

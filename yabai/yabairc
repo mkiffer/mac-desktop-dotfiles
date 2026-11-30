@@ -1,70 +1,61 @@
 #!/opt/homebrew/bin/bash
-# yabai: the tiling. ~/.config/yabai is a link to this directory (install.sh), and
-# yabai runs this file once when it starts, so an edit takes effect on
-#     yabai --restart-service        (or Ctrl-Opt-Shift-Cmd-R, skhd/skhdrc)
-# It must stay EXECUTABLE -- yabai runs it rather than sourcing it, and without the
-# bit every space is left floating with only a log line to say why. Preflight 4c.
+# yabai: the tiling layout. ~/.config/yabai links to this directory (install.sh).
+# yabai runs this file once at start, so an edit takes effect on
+#     yabai --restart-service        (or Hyper-R, skhd/skhdrc)
+# It must stay executable: yabai runs it rather than sourcing it, and without the bit
+# every space is left floating with only a log line to say why. Preflight section 3.
 #
-# yabai has no keys of its own. skhd/skhdrc is the keyboard; this is the layout.
-#
-# SIP IS PARTLY OFF, so yabai's scripting addition can load (README decision 19,
-# reversed 2026-09-28; MANUAL-TEST Round 6a has the steps and the undo). The addition
-# is what lets yabai focus and create spaces, and so what lets Ctrl-Opt-N follow
-# the window it moves and a click on the bar switch space. macOS's own Ctrl-1..9 still
-# switch too.
+# yabai has no keys of its own; skhd/skhdrc is the keyboard.
 
 Y=/opt/homebrew/bin/yabai
 
 # --- the scripting addition --------------------------------------------------------
-# Loaded as root, through /private/etc/sudoers.d/yabai, which pins yabai's SHA-256. So
-# EVERY `brew upgrade yabai` STALES IT and this line fails until Round 6a step 5 is
-# re-run. -n: fail at once rather than wait for a password nobody can type, because
-# yabai runs this under launchd with no terminal. The Dock hosts the addition, so it
-# goes when the Dock restarts and the signal puts it back.
+# Needed for window opacity and for creating spaces; focusing a space works without
+# it here. It needs SIP partly off and, on macOS 15, patch-scripting-addition.sh
+# (decision 6). It loads as root through /private/etc/sudoers.d/yabai, which pins
+# yabai's SHA-256, so every `brew upgrade yabai` breaks this line until
+# MANUAL-TEST.md Round 6a steps 5 and 6 are re-run. -n fails at once instead of
+# waiting for a password: launchd gives this no terminal. The addition lives in the
+# Dock, so the signal reloads it whenever the Dock restarts.
 $Y -m signal --add label=load_sa event=dock_did_restart action="/usr/bin/sudo -n $Y --load-sa"
 /usr/bin/sudo -n $Y --load-sa
 
 # --- layout ---------------------------------------------------------------------
-# bsp everywhere: every new window halves the focused one. second_child puts the new
-# window right of / below the old one, which is where the eye looks for it.
+# bsp everywhere: each new window halves the focused one. second_child puts the new
+# window right of or below the old one.
 $Y -m config layout                 bsp
 $Y -m config window_placement       second_child
 $Y -m config split_ratio            0.50
 $Y -m config auto_balance           off
 
-# Gaps are in points, and the 5K panel draws two pixels to a point. 10 since
-# 2026-10-04 (5 from 2026-09-28, 2 and 1 before): a visible gutter, and room for a
-# border outside each window without it overlapping the neighbour's
-# (borders/bordersrc). 10 is for the desk; 5 looks better on the iPad, a Sidecar
-# display, and Ctrl-Opt-G flips between them (skhd/gaps.sh, whose LARGE is this).
+# Gaps in points (the 5K panel draws two pixels per point). 10 at the desk; Ctrl-Opt-G
+# flips to 5 for the iPad (skhd/toggle-gaps.sh, whose LARGE must equal this).
 $Y -m config top_padding            10
 $Y -m config bottom_padding         10
 $Y -m config left_padding           10
 $Y -m config right_padding          10
 $Y -m config window_gap             10
 
-# The top 28 points are sketchybar's (sketchybar/sketchybarrc, HEIGHT). all: every
-# display; 28 at the top, 0 at the bottom. Preflight 4d holds the two numbers equal.
+# Reserve the top 28 points on every display for sketchybar. Must equal HEIGHT in
+# sketchybar/sketchybarrc; preflight section 4 checks.
 $Y -m config external_bar           all:28:0
 
 # --- opacity ----------------------------------------------------------------------
-# Every window but the focused one is dimmed. This needs the scripting addition, which
-# on this Mac loads only after patch-sa-abi.sh (README decision 19) -- so after every
-# `brew upgrade yabai` these lines silently do nothing until it is re-run. No fade: a
-# duration above 0 animates every focus change.
+# Needs the scripting addition. Unfocused windows are at 1.0, so nothing is dimmed
+# today; lower normal_window_opacity to dim them. A duration above 0 animates every
+# focus change.
 $Y -m config window_opacity           on
 $Y -m config active_window_opacity    1.0
-$Y -m config normal_window_opacity    1.0 
+$Y -m config normal_window_opacity    1.0
 $Y -m config window_opacity_duration  0.0
 
 # --- mouse ----------------------------------------------------------------------
-# CTRL, NOT CMD, AND NOT ALT. yabai takes modifier+click for itself, so the modifier
-# chosen here loses its click everywhere:
-#   cmd   Cmd-click opens a link in a new tab in the browser and opens a URL in iTerm.
-#   alt   Option-click moves the cursor in iTerm; Option-drag is its block selection.
-#   fn    free, but a Keychron's Fn is a layer key inside the keyboard: macOS never
-#         sees it, so the feature would simply never fire.
-#   ctrl  Ctrl-click is only a secondary click, and the mouse has a right button.
+# yabai takes modifier+click for itself, so the modifier loses its own click in every
+# app (decision 3):
+#   cmd   Cmd-click opens links in the browser and URLs in iTerm.
+#   alt   Option-click moves iTerm's cursor; Option-drag is its block selection.
+#   fn    a Keychron's Fn never reaches macOS.
+#   ctrl  only a secondary click, and the mouse has a right button.
 # Ctrl-drag moves a window, Ctrl-right-drag resizes it, and dropping one window on
 # another swaps them.
 $Y -m config mouse_modifier         ctrl
@@ -75,7 +66,7 @@ $Y -m config focus_follows_mouse    off
 $Y -m config mouse_follows_focus    off
 
 # --- what does not tile -----------------------------------------------------------
-# Fixed-size and transient windows. A tiled Calculator is a stretched Calculator.
+# Fixed-size and transient windows float. A tiled Calculator is a stretched one.
 $Y -m rule --add app='^System Settings$'      manage=off
 $Y -m rule --add app='^System Information$'   manage=off
 $Y -m rule --add app='^Calculator$'           manage=off
@@ -87,22 +78,20 @@ $Y -m rule --add app='^Finder$' title='^(Copy|Move|Delete|Connect|Info)' manage=
 $Y -m rule --add app='^iTerm2$' title='^Settings'                   manage=off
 $Y -m rule --add app='^Google Chrome$' title='^Picture in Picture$' manage=off
 
-# This Mac's own rules (here a VPN client's status window, decision 25 in the
-# claude-cockpit repo's README) are in local.yabairc beside this file, which git
-# ignores; local.yabairc.example shows the form. Found by this script's own path, not
-# $HOME: yabai runs it as `sh -c ~/.config/yabai/yabairc`, so that directory is the
-# link into this repo.
-# Sourced, not run, so it has $Y; absent, it is skipped. Preflight 4c parses it.
+# This Mac's own rules, in local.yabairc beside this file, which git ignores
+# (decision 15; local.yabairc.example shows the form). Found by this script's own
+# path, which is the link into this repo. Sourced, so it can use $Y; skipped if
+# absent. Preflight section 3 parses it.
 [ -r "${BASH_SOURCE[0]%/*}/local.yabairc" ] && source "${BASH_SOURCE[0]%/*}/local.yabairc"
 
-# Rules only bind windows opened after them; this applies them to what is already up.
+# Rules bind only windows opened after them; this applies them to those already open.
 $Y -m rule --apply
 
-# --- signals: tell sketchybar a window came or went ----------------------------------
-# macOS announces space and app switches itself; it says nothing when a window opens,
-# closes or moves to another space, and the bar's dot for "this space has windows"
-# needs to know. Labelled, so a re-run replaces rather than adds. sketchybar's
-# updater takes a burst of these with one lock (sketchybar/plugins/update.sh).
+# --- signals for sketchybar --------------------------------------------------------
+# macOS announces space and app switches, but not a window opening, closing or
+# changing space, and the bar's "this space has windows" dot needs to know. Labelled,
+# so a restart replaces rather than adds. The bar's script coalesces a burst of
+# these (sketchybar/plugins/spaces-and-app.sh).
 SB=/opt/homebrew/bin/sketchybar
 for ev in window_created window_destroyed application_terminated application_hidden application_visible; do
     $Y -m signal --add label="sketchybar_$ev" event=$ev action="$SB --trigger windows_changed"

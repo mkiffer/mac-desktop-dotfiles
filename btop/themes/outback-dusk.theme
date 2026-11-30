@@ -1,8 +1,7 @@
-# Outback Dusk for btop. Every hex here is a CT_ colour from
-# lib/desk-lib.sh, and tests/preflight.sh section 4f fails on any that
-# is not -- this file restates the palette because btop cannot source a bash file.
-# Linked live as ~/.config/btop/themes by install.sh; picked by `color_theme` in
-# ~/.config/btop/btop.conf, which is btop's own file (it rewrites it on exit).
+# Outback Dusk for btop. btop cannot source a bash file, so this restates the
+# palette; every hex must be a CT_ colour from lib/desk-lib.sh (preflight section 6).
+# install.sh links ~/.config/btop/themes here. `color_theme` in
+# ~/.config/btop/btop.conf selects it; that file is btop's own, rewritten on exit.
 
 # CT_BG, CT_FG
 theme[main_bg]="#211f30"

@@ -1,45 +1,34 @@
 #!/opt/homebrew/bin/bash
-# The desktop's own library: the palette, a timeout, a lock and its cleanup, for
-# sketchybar, borders and the keys sheet. Defines things; starts nothing.
+# Shared by the bar, the border and the skhd scripts: the palette, a colour helper,
+# the timeout binary and a lock. Defines things; starts nothing.
 #
-# SOURCE THIS, DO NOT EXECUTE IT, and find it relative to the script doing the
-# sourcing, never through $HOME:
-#     . "${BASH_SOURCE[0]%/*}/../lib/desk-lib.sh"            sketchybarrc, bordersrc
-#     . "${BASH_SOURCE[0]%/*}/../../lib/desk-lib.sh"         sketchybar/plugins/*.sh
-# sketchybar and borders run their files through the ~/.config/<x> symlink, and the
-# kernel resolves the `..` after a symlink physically, so the path lands in this repo
-# however it was reached.
-#
-# IT IS A COPY, ON PURPOSE. Until 2026-11 these callers sourced the cockpit's
-# ~/.claude/hooks/lib/claude-lib.sh, which tied the desktop to the cockpit being
-# installed. Since the repo split the desktop owns what it uses:
-#   * the CT_NAME='#hex' lines, copied exactly from claude/hooks/lib/claude-theme.sh,
-#     one per line in exactly that shape, because skhd/keys.sh parses them with sed;
-#   * claude_lock, claude_rm_on_exit, claude_rm_prefix_on_exit and claude_cleanup
-#     from claude/hooks/lib/claude-lib.sh, renamed desk_*, with the comments there
-#     still the reasoning.
-# WHAT HOLDS IT IN STEP: tests/preflight.sh section 4f compares these CT_ lines with
-# ~/.claude/hooks/lib/claude-theme.sh when that file exists, and skips when it does
-# not. A colour change is made there and here in the same commit.
+# Source it by a path relative to the sourcing script, never through $HOME:
+#     . "${BASH_SOURCE[0]%/*}/../lib/desk-lib.sh"       sketchybarrc, bordersrc, skhd/*.sh
+#     . "${BASH_SOURCE[0]%/*}/../../lib/desk-lib.sh"    sketchybar/plugins/*.sh
+# The services reach their configs through the ~/.config symlinks, and the kernel
+# resolves `..` after a symlink physically, so the path lands in this repo.
+# Preflight section 6 checks every caller's path.
 
 [ -n "${DESK_LIB_LOADED:-}" ] && return 0
 DESK_LIB_LOADED=1
 
-# The same locale claude-lib.sh forces, so the plugins behave as they did when they
-# sourced it: under launchd nothing sets one, and update.sh's [[ =~ ]] runs over
-# yabai's JSON, app names included.
+# launchd sets no locale, and spaces-and-app.sh matches regexes over yabai's JSON,
+# app names included.
 export LC_ALL=C.UTF-8
 
-# Outback Dusk. Names and hexes exactly as claude-theme.sh has them; its comments
-# say what each one is for.
+# The palette: Outback Dusk. A copy of the CT_ lines in the claude-cockpit repo's
+# claude/hooks/lib/claude-theme.sh, kept so this repo works without the cockpit.
+# Preflight section 6 compares the two when the cockpit is installed; change a colour
+# in both in the same commit. Keep one NAME='#hex' per line: preflight parses that
+# shape.
 CT_BG='#211f30'        # terminal background
 CT_BG_DARK='#1a1926'   # sidebars, popups
 CT_BG_HL='#2c2940'     # current line
 CT_SELECTION='#4a3f6e' # visual selection, active tab
 CT_FG='#ecdfc8'        # body text
 CT_FG_DARK='#c8bba4'   # secondary text
-CT_DIM='#948cae'       # READABLE dim
-CT_COMMENT='#645e82'   # genuinely inert text
+CT_DIM='#948cae'       # readable dim
+CT_COMMENT='#645e82'   # inert text
 CT_GUTTER='#3a3653'
 CT_BORDER='#4a4566'    # unfocused pane frame
 
@@ -53,22 +42,24 @@ CT_RED='#e5634d'       # error
 CT_PINK='#ec7f9c'      # cloud edges
 CT_TEAL='#5fa89a'      # river shadow
 
-# macOS has no timeout(1). By absolute path: launchd's PATH has no /opt/homebrew/bin.
+# desk_argb <#rrggbb> [alpha-hex] -> 0xAARRGGBB, the form sketchybar and borders take.
+desk_argb() { printf '0x%s%s' "${2:-ff}" "${1#\#}"; }
+
+# macOS has no timeout(1). By absolute path, so a service's PATH does not matter.
 DESK_TIMEOUT=/opt/homebrew/bin/gtimeout
 
-# Runtime state. Under ~/.cache, not ~/.claude/status, which belongs to the cockpit.
+# Runtime state lives under ~/.cache/desk.
 DESK_CACHE="$HOME/.cache/desk"
 DESK_LOCKS_DIR="$DESK_CACHE/locks"
 
-# ---------------------------------------------------------------------------------
-# THE LOCK, copied from claude-lib.sh. mkdir is atomic. It EXITS rather than queues.
-# One shared EXIT trap, because bash has exactly one. The lock's age is stored inside
-# it and read with the `read` builtin, so reaping a stale one spawns no stat.
+# desk_lock <dir> [stale_seconds] -> 0 if taken, 1 if someone else holds it.
+# mkdir is atomic. The caller exits on 1 rather than waiting, so a burst of events
+# or a held key cannot pile up processes. A lock older than stale_seconds is taken
+# over, so a killed holder cannot wedge it. Its birth time is read with the `read`
+# builtin, so checking it spawns nothing. Released on exit by one shared trap.
 DESK_LOCKS=()
-DESK_RMFILES=()
-DESK_RMPREFIXES=()
 
-desk_lock() {                        # <dir> [stale_seconds] -> 0 taken, 1 give up
+desk_lock() {
     local d="$1" stale="${2:-30}" now born
     printf -v now '%(%s)T' -1
     if [ -d "$d" ]; then
@@ -77,26 +68,33 @@ desk_lock() {                        # <dir> [stale_seconds] -> 0 taken, 1 give 
         case "$born" in ''|*[!0-9]*) born=0 ;; esac
         [ "$(( now - born ))" -gt "$stale" ] && { rm -f "$d/born" 2>/dev/null; rmdir "$d" 2>/dev/null; }
     fi
+    [ -d "${d%/*}" ] || mkdir -p "${d%/*}" 2>/dev/null
     mkdir "$d" 2>/dev/null || return 1
     printf '%s\n' "$now" > "$d/born" 2>/dev/null
     DESK_LOCKS+=("$d")
-    trap desk_cleanup EXIT INT TERM
+    trap desk_release_locks EXIT INT TERM
     return 0
 }
 
-desk_rm_on_exit() { DESK_RMFILES+=("$1"); trap desk_cleanup EXIT INT TERM; }
-
-desk_rm_prefix_on_exit() { DESK_RMPREFIXES+=("$1"); trap desk_cleanup EXIT INT TERM; }
-
-desk_cleanup() {
-    local d f
-    for d in "${DESK_LOCKS[@]}";   do [ -n "$d" ] && { rm -f "$d/born" 2>/dev/null; rmdir "$d" 2>/dev/null; }; done
-    for d in "${DESK_RMFILES[@]}"; do [ -n "$d" ] && rm -f "$d" 2>/dev/null; done
-    # The glob is unquoted on purpose and the prefix is quoted: a prefix with a space
-    # in it must still be one pattern.
-    for d in "${DESK_RMPREFIXES[@]}"; do
-        [ -n "$d" ] || continue
-        for f in "$d"*; do [ -f "$f" ] && rm -f "$f" 2>/dev/null; done
+desk_release_locks() {
+    local d
+    for d in "${DESK_LOCKS[@]}"; do
+        [ -n "$d" ] && { rm -f "$d/born" 2>/dev/null; rmdir "$d" 2>/dev/null; }
     done
-    DESK_LOCKS=(); DESK_RMFILES=(); DESK_RMPREFIXES=()
+    DESK_LOCKS=()
+}
+
+# desk_ensure_iterm -> 0 once iTerm2 answers AppleScript, 1 if it could not start.
+# A window asked for while iTerm is still launching never appears, so a closed iTerm
+# is opened and then polled: at most 20 tries, half a second apart.
+desk_ensure_iterm() {
+    local try
+    /usr/bin/pgrep -qx iTerm2 && return 0
+    /usr/bin/open -a iTerm || return 1
+    for try in {1..20}; do
+        "$DESK_TIMEOUT" 2 /usr/bin/osascript -e 'tell application "iTerm2" to count windows' \
+            >/dev/null 2>&1 && return 0
+        /bin/sleep 0.5
+    done
+    return 0
 }

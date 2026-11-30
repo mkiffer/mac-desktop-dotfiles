@@ -1,19 +1,14 @@
-// THE KEYS SHEET'S WINDOW: a native panel, centred on the screen in use, over
-// whatever is there -- Chrome, a full-screen app, an empty desktop. keys.sh runs it:
+// The keys sheet's window (decision 13): a native panel centred on the screen with
+// the mouse, over whatever is there, full-screen apps included.
 //
-//   osascript -l JavaScript keys-panel.js <sheet file> <palette file>
+//   osascript -l JavaScript keys-sheet-panel.js <rows file> <palette file>
 //
-// The sheet is keys-sheet.sh's records; the palette is NAME=#hex lines from
-// lib/desk-lib.sh. Both arrive as files, not arguments, so nothing is quoted twice.
+// The rows are keys-sheet-rows.sh's output; the palette is NAME=#hex lines. JXA needs
+// nothing installed or built, and works when no terminal is open.
 //
-// JXA, NOT A TERMINAL WINDOW: the sheet is for the moment the terminal is not open.
-// osascript ships with macOS and the Cocoa bridge draws a real window, so this needs
-// nothing installed and nothing built.
-//
-// IT CLOSES ITSELF on any key, on a click anywhere, when it stops being the key
-// window, and after LIFETIME seconds regardless -- a forgotten sheet must not be a
-// process that lives all day. The loop waits on the event queue a quarter-second at
-// a time; it spawns nothing.
+// It closes on any key, on any click, when it stops being the key window, and after
+// LIFETIME seconds, so a forgotten sheet does not live all day. The event loop waits
+// a quarter-second at a time and spawns nothing.
 
 ObjC.import('Cocoa');
 
@@ -47,10 +42,9 @@ function run(argv) {
     const head = $.NSFont.systemFontOfSizeWeight(13, 0.5);
 
     // --- the text: one plain string, then fonts and colours by range --------------
-    // NOT an NSAttributedString built up piece by piece: this macOS's bridge has no
-    // initWithString: for it (measured 2026-10-03, "is not a function"), while
-    // NSTextView's setFont:range: and setTextColor:range: are there. JS string
-    // lengths are UTF-16 units, as NSRange's are, so the offsets agree.
+    // The bridge has no initWithString: for NSAttributedString here, so the text view
+    // is styled by range instead (docs/notes.md). JS string lengths are UTF-16 units,
+    // as NSRange's are, so the offsets agree.
     let text = '';
     const spans = [];
     function add(s, font, color) {
@@ -58,9 +52,9 @@ function run(argv) {
         text += s;
     }
 
-    // Column widths in characters. Modifiers line up down the whole sheet; keys line
-    // up within a section, so the mouse's "drag onto a window" does not push every
-    // description in the sheet to the right.
+    // Column widths in characters. Modifiers align down the whole sheet; keys align
+    // within a section, so the mouse's long "drag onto a window" does not push every
+    // description to the right.
     const rows = records.map(r => r.split('|'));
     const modW = Math.max(0, ...rows.filter(r => r[0] === 'K').map(r => r[1].length));
     const keyW = [];
@@ -90,8 +84,8 @@ function run(argv) {
     view.drawsBackground = false;
     view.textContainerInset = $.NSMakeSize(0, 0);
     view.textContainer.lineFragmentPadding = 0;
-    // Without these the container is the view's width, and usedRect reports 4000 points
-    // of "text" for a sheet a fifth as wide.
+    // Without these the container takes the view's 4000pt width, and usedRect reports
+    // that instead of the text's own width.
     view.textContainer.widthTracksTextView = false;
     view.textContainer.containerSize = $.NSMakeSize(4000, 4000);
     view.string = text;
@@ -123,7 +117,7 @@ function run(argv) {
                               vf.origin.y + (vf.size.height - h) / 2, w, h);
 
     // Titled with the title bar hidden, not borderless: a borderless window cannot
-    // become key, and then no key press would reach it to close it.
+    // become key, so no key press would reach it to close it.
     const style = $.NSWindowStyleMaskTitled | $.NSWindowStyleMaskFullSizeContentView;
     const win = $.NSPanel.alloc.initWithContentRectStyleMaskBackingDefer(
         rect, style, $.NSBackingStoreBuffered, false);
@@ -138,7 +132,7 @@ function run(argv) {
     // On whichever space is showing, full-screen ones included.
     win.collectionBehavior = $.NSWindowCollectionBehaviorCanJoinAllSpaces |
                              $.NSWindowCollectionBehaviorFullScreenAuxiliary;
-    win.title = 'cockpit-keys';
+    win.title = 'keys-sheet';
 
     view.frame = $.NSMakeRect(pad, pad, tw, th);
     win.contentView.addSubview(view);
@@ -152,11 +146,9 @@ function run(argv) {
     win.makeKeyAndOrderFront(null);
 
     // --- wait for the dismissal --------------------------------------------------
-    // NOT $.NSEventMaskAny: the bridge hands it over as the STRING
-    // "9223372036854775807", which as a double rounds to 2^63 -- a mask matching no
-    // event type at all. The loop then took nothing, not even the activation, and
-    // the panel never got the keyboard (measured 2026-10-03). Every bit a double holds
-    // exactly covers every event type there is.
+    // Not $.NSEventMaskAny: the bridge returns it as a string that becomes 2^63 as a
+    // double, a mask that matches no event, and the panel never gets the keyboard
+    // (docs/notes.md). MAX_SAFE_INTEGER sets every bit an event type uses.
     const ANY = Number.MAX_SAFE_INTEGER;
     const deadline = Date.now() + LIFETIME * 1000;
     let wasKey = false;
