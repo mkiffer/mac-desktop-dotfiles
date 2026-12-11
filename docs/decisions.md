@@ -66,7 +66,9 @@ management commands stay unbound because yabai owns placement.
 ### 5. bsp everywhere, with gaps; fixed-size and transient windows float by rule
 
 The gaps are 10 points (see decision 9 for the toggle). The float rules are in
-`yabai/yabairc`, plus this Mac's own in `yabai/local.yabairc` (decision 15).
+`yabai/yabairc`, plus this Mac's own in `yabai/local.yabairc` (decision 15). One
+of them is for an app this repo does not ship: claude-cockpit's artifact viewer,
+`claude-webview`, which places its own window over the terminal (decision 32 there).
 
 ### 6. SIP is partly off for yabai's scripting addition, which loads only after a patch
 

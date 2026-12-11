@@ -77,6 +77,9 @@ $Y -m rule --add app='^Raycast$'              manage=off
 $Y -m rule --add app='^Finder$' title='^(Copy|Move|Delete|Connect|Info)' manage=off
 $Y -m rule --add app='^iTerm2$' title='^Settings'                   manage=off
 $Y -m rule --add app='^Google Chrome$' title='^Picture in Picture$' manage=off
+# claude-cockpit's artifact viewer places itself over the iTerm2 window, like a tmux
+# popup (that repo's decision 32). Tiled, it would squeeze iTerm2 instead.
+$Y -m rule --add app='^claude-webview$'       manage=off
 
 # This Mac's own rules, in local.yabairc beside this file, which git ignores
 # (decision 15; local.yabairc.example shows the form). Found by this script's own
