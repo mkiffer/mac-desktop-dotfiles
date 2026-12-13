@@ -70,6 +70,22 @@ looked exactly like macOS 14's activation rules refusing a background process.
 The bridge here also has no `initWithString:` for `NSAttributedString` ("is not a
 function"); the panel styles an `NSTextView` by range instead.
 
+## JXA: a CGColor through the bridge is killed on macOS 27
+
+`layer.borderColor = nsColor.CGColor` fails pointer authentication inside
+`-[CALayer setBorderColor:]` and the kernel kills osascript (`EXC_BAD_ACCESS`,
+`EXC_ARM_PAC_FAIL`, SIGKILL). It worked on 26. Nothing is printed and the toggle
+script still exits 0, so a press of Ctrl-Opt-/ just shows nothing; the evidence is
+an `osascript-*.ips` in `~/Library/Logs/DiagnosticReports`. The panel draws its
+border with an `NSBox` instead, which takes the `NSColor` itself. Keep `CGColor`
+and other CF types off the bridge.
+
+On 27 the panel is also never the key window when started from a shell
+(`activateIgnoringOtherApps` no longer lets a background process take focus). From
+the skhd press it was dismissed normally on 2026-12-13; if keys stop closing it, this
+is the first place to look. A second Ctrl-Opt-/ closes it either way: the toggle
+kills it by pid.
+
 ## sudo needs a real terminal
 
 A command run through Claude Code's `!` has no terminal, so sudo cannot ask for a

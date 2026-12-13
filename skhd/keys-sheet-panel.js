@@ -137,10 +137,20 @@ function run(argv) {
     view.frame = $.NSMakeRect(pad, pad, tw, th);
     win.contentView.addSubview(view);
 
+    // The rounded orange border is an NSBox, which takes an NSColor. Handing
+    // NSColor.CGColor to a CALayer through the bridge fails pointer authentication on
+    // macOS 27 and the process is killed (EXC_ARM_PAC_FAIL in setBorderColor:).
     win.contentView.wantsLayer = true;
     win.contentView.layer.cornerRadius = 12;
-    win.contentView.layer.borderWidth = 1.5;
-    win.contentView.layer.borderColor = hex(pal.CT_ORANGE, 0.8).CGColor;
+    const frame = $.NSBox.alloc.initWithFrame(win.contentView.bounds);
+    frame.boxType = $.NSBoxCustom;
+    frame.titlePosition = $.NSNoTitle;
+    frame.borderWidth = 1.5;
+    frame.cornerRadius = 12;
+    frame.borderColor = hex(pal.CT_ORANGE, 0.8);
+    frame.fillColor = $.NSColor.clearColor;
+    frame.autoresizingMask = $.NSViewWidthSizable | $.NSViewHeightSizable;
+    win.contentView.addSubviewPositionedRelativeTo(frame, $.NSWindowBelow, null);
 
     app.activateIgnoringOtherApps(true);
     win.makeKeyAndOrderFront(null);
