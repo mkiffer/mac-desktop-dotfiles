@@ -72,10 +72,14 @@ of them is for an app this repo does not ship: claude-cockpit's artifact viewer,
 
 ### 6. SIP is partly off for yabai's scripting addition, which loads only after a patch
 
-The addition is needed for window opacity and for creating spaces. It is **not**
-needed for focusing a space here: `yabai -m space --focus 2` switches space with the
-injection failing, so Ctrl-Opt-N following its window and a click on the bar work
-without it.
+The addition is needed for window opacity and for creating spaces. Until macOS
+27.2.1 it was **not** needed for focusing a space: `yabai -m space --focus 2`
+switched space with the injection failing. On 27.2.1 (26B131) with yabai 7.1.25,
+`space --focus` returns 0 and does nothing, with the addition loaded or not, and a
+restart of yabai does not help. Ctrl-Opt-h and -l no longer depend on it
+(decision 16). Ctrl-Opt-N and Meh-h/-l still follow their window (confirmed by hand
+2026-12-15): the window they move stays focused and macOS goes to it. A click on
+the bar calls `space --focus` with no window to follow, so it is likely dead.
 
 What is in effect:
 
@@ -219,6 +223,23 @@ From skhd 0.3.9's `parse.c`:
 So preflight section 3 holds the local files, when they exist, to skhdrc's rules plus
 one more: every line is a comment, blank, or a plain chord. The keys sheet expands
 the file at the `.load`, so its chords appear in the apps section.
+
+### 16. Ctrl-Opt-h / -l reach the space beside through macOS's own shortcut
+
+After the macOS 27.2.1 update `yabai -m space --focus` stopped switching (decision 6),
+so at the edge of a space Ctrl-Opt-h and -l did nothing (2026-12-14).
+`skhd/focus-or-space.sh` focuses the window that way as before; with none, it presses
+macOS's "Move left/right a space" shortcut instead of asking yabai. That shortcut is
+Cmd-fn-arrow on this Mac (`com.apple.symbolichotkeys` 79 and 81, modifiers
+`9437184`), and switching through it needs no scripting addition and no yabai
+support for the Dock of the day. yabai still sees the new space.
+
+The key is posted as a CGEvent with both flags. A synthesized press without fn does
+nothing (docs/notes.md). If the script's key or flags stop matching what macOS
+binds, the press does nothing silently, so preflight section 3 compares them.
+
+The cost is Apple's slide animation, and the shortcut stays bound in macOS: Cmd-arrow
+in an app that uses it for start and end of line was already taken before this.
 
 ## Old numbers
 

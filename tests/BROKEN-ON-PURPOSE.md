@@ -327,3 +327,20 @@ The whole rig was run on the result in the review worktree, with a temporary
 `skhd/local.skhdrc` copied from the example so `keys-follow` and `keys-relative` had
 something to drop: 30 killed, 0 not. Without that file those two report SURVIVED, as
 the rig's header says they should.
+### 2026-12-14 — 3, Ctrl-Opt-h / -l press macOS's space shortcut
+
+`yabai -m space --focus` stopped switching on macOS 27.2.1, so the fall-through to
+the space beside moved to `skhd/focus-or-space.sh` (decision 16). Preflight section
+3 holds the key and flags it posts to the shortcut macOS binds.
+
+| Check | Mutation | Failure seen |
+|---|---|---|
+| the script's modifiers match macOS (`space-flags`) | `SPACE_KEY_FLAGS=9437184` → `8650752` (Control and fn) | `west: macOS binds modifiers 9437184, focus-or-space.sh sends 8650752` |
+| the script's key matches macOS (`space-key`) | `west) key=123 ;;` → `key=124` | `west: macOS binds key 123, focus-or-space.sh sends 124` |
+| the shortcut is on | a scratch plist with `AppleSymbolicHotKeys.79.enabled` false, via `PREFLIGHT_HOTKEYS_PLIST` | `macOS shortcut 79 (west a space) is off` |
+| ... and macOS's side is read | a scratch plist with 81's modifiers `8650752` | `east: macOS binds modifiers 8650752, focus-or-space.sh sends 9437184` |
+
+The first two are rows in `tests/mutation-test.sh`. The last two mutate macOS's own
+preference, which the rig's scratch copy does not hold, as for the wallpaper rows.
+`skhd-meta` anchored on the old Ctrl-Opt-h line and now breaks Ctrl-Opt-j instead.
+All three rig rows were run: 3 killed, 0 not.

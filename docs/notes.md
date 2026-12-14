@@ -86,6 +86,17 @@ the skhd press it was dismissed normally on 2026-12-13; if keys stop closing it,
 is the first place to look. A second Ctrl-Opt-/ closes it either way: the toggle
 kills it by pid.
 
+## A synthesized space shortcut needs the fn flag
+
+macOS stores "Move left/right a space" as key 123/124 with modifiers `9437184`, which
+is `0x900000`: Command (`0x100000`) and the secondary-fn flag (`0x800000`). It is not
+Control, though it reads like it at a glance. A press posted without fn returns 0
+and does nothing, and so does System Events' `key code 124 using command down`,
+which has no way to add fn. A CGEvent with both flags, posted at the HID tap, does
+switch (`skhd/focus-or-space.sh`). Check with a screenshot, not only with yabai.
+On 2026-12-14 yabai's space query was right, but its own `space --focus` was the
+thing that had stopped working.
+
 ## sudo needs a real terminal
 
 A command run through Claude Code's `!` has no terminal, so sudo cannot ask for a

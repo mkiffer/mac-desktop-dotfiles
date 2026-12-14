@@ -52,7 +52,7 @@ describe() {
     y="${c%%;*}"
     case "$y" in
         *"window --close"*)          printf 'close window' ;;
-        *"window --focus "*"space --focus "*) printf 'focus window, else space' ;;
+        *"focus-or-space.sh "*)      printf 'focus window, else space' ;;
         *"window --focus "*)         printf 'focus window' ;;
         *"window --swap "*)          printf 'swap with neighbour' ;;
         *"window --warp "*)          printf 'warp (re-split there)' ;;

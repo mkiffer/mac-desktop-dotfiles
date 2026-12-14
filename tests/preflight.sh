@@ -200,6 +200,34 @@ else
     [ "$wmc" = 0 ] && ok "a click on the wallpaper does not reveal the desktop" \
         || bad "macOS reveals the desktop on a wallpaper click (${wmc:-unset, so Always}), and a yabai focus can be one" \
                "System Settings > Desktop & Dock > Click wallpaper to reveal desktop: Only in Stage Manager"
+    # Ctrl-Opt-h and -l reach the space beside by pressing macOS's own "Move left/right
+    # a space" shortcut (decision 16). If the script's key and flags stop matching
+    # what macOS has bound (79 left, 81 right), the press does nothing and says
+    # nothing, so the two are compared here.
+    FOS="$REPO/skhd/focus-or-space.sh"
+    if [ -r "$FOS" ]; then
+        want_flags=$(code_only "$FOS" | sed -nE 's/^SPACE_KEY_FLAGS=([0-9]+).*/\1/p')
+        hk=$(mktemp -t preflight-hotkeys) || hk=/nonexistent
+        if [ -n "${PREFLIGHT_HOTKEYS_PLIST:-}" ]; then cp "$PREFLIGHT_HOTKEYS_PLIST" "$hk"
+        else defaults export com.apple.symbolichotkeys "$hk" 2>/dev/null; fi
+        hk_get() { /usr/bin/plutil -extract "AppleSymbolicHotKeys.$1" raw -o - "$hk" 2>/dev/null; }
+        sk_bad=""
+        for pair in 79:123:west 81:124:east; do
+            id=${pair%%:*}; rest=${pair#*:}; code=${rest%%:*}; dir=${rest#*:}
+            script_code=$(code_only "$FOS" | sed -nE "s/^[[:space:]]*$dir\) key=([0-9]+).*/\1/p")
+            en=$(hk_get "$id.enabled"); got_code=$(hk_get "$id.value.parameters.1"); got_flags=$(hk_get "$id.value.parameters.2")
+            if [ "$en" != true ]; then sk_bad="macOS shortcut $id ($dir a space) is off"
+            elif [ "$got_code" != "$code" ] || [ "$script_code" != "$code" ]; then
+                sk_bad="$dir: macOS binds key ${got_code:-none}, focus-or-space.sh sends ${script_code:-none}, expected $code"
+            elif [ "$got_flags" != "$want_flags" ]; then
+                sk_bad="$dir: macOS binds modifiers ${got_flags:-none}, focus-or-space.sh sends ${want_flags:-none}"
+            fi
+            [ -n "$sk_bad" ] && break
+        done
+        rm -f "$hk"
+        [ -z "$sk_bad" ] && ok "focus-or-space.sh sends the keys macOS binds to Move left/right a space" \
+            || bad "$sk_bad" "System Settings > Keyboard > Keyboard Shortcuts > Mission Control, or SPACE_KEY_FLAGS in skhd/focus-or-space.sh"
+    fi
     pgrep -xq skhd && ok "skhd is running" \
                    || bad "skhd is not running" "skhd --start-service, then allow it under Privacy & Security > Accessibility (or unlock the Mac: docs/notes.md)"
 

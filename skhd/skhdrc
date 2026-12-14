@@ -21,12 +21,13 @@
 # bind it below.
 
 # --- focus, swap, warp: the same hjkl as tmux, one modifier over ------------------
-# h and l fall through to the space beside when no window lies that way.
+# h and l fall through to the space beside when no window lies that way, through
+# macOS's own space shortcut rather than yabai (decision 16).
 # j and k have no space to fall to.
-ctrl + alt - h : /opt/homebrew/bin/yabai -m window --focus west || /opt/homebrew/bin/yabai -m space --focus prev
+ctrl + alt - h : $HOME/.config/skhd/focus-or-space.sh west
 ctrl + alt - j : /opt/homebrew/bin/yabai -m window --focus south
 ctrl + alt - k : /opt/homebrew/bin/yabai -m window --focus north
-ctrl + alt - l : /opt/homebrew/bin/yabai -m window --focus east || /opt/homebrew/bin/yabai -m space --focus next
+ctrl + alt - l : $HOME/.config/skhd/focus-or-space.sh east
 
 # Swap trades places with the neighbour; warp re-splits the tree to put the window
 # there. Warp's h and l carry the window to the space beside at the edge, making a

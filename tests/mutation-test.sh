@@ -42,8 +42,8 @@ mut() { M_NAME+=("$1"); M_SUITE+=("$2"); M_FILE+=("$3"); M_OLD+=("$4"); M_NEW+=(
 # The window manager (preflight section 3). yabai-layout needs yabai running: with it
 # stopped the check skips, and the rig reports WRONG, correctly.
 mut skhd-meta preflight.sh skhd/skhdrc \
-    'ctrl + alt - h : /opt/homebrew/bin/yabai -m window --focus west' \
-    'alt - h : /opt/homebrew/bin/yabai -m window --focus west' \
+    'ctrl + alt - j : /opt/homebrew/bin/yabai -m window --focus south' \
+    'alt - j : /opt/homebrew/bin/yabai -m window --focus south' \
     "binds the terminal's Meta layer"
 mut skhd-shifted preflight.sh skhd/skhdrc \
     'ctrl + alt - b : ' 'alt + shift - b : ' \
@@ -69,6 +69,14 @@ mut keys-drop preflight.sh skhd/keys-sheet-rows.sh \
 mut keys-app preflight.sh skhd/keys-sheet-rows.sh \
     '*"/usr/bin/open -a "*)' '*"/usr/bin/open -a XX"*)' \
     'keys sheet has no English for'
+# Ctrl-Opt-h / -l press macOS's own space shortcut (decision 16). The script's
+# modifiers and key must match what macOS binds, or the key does nothing.
+mut space-flags preflight.sh skhd/focus-or-space.sh \
+    'SPACE_KEY_FLAGS=9437184' 'SPACE_KEY_FLAGS=8650752' \
+    'west: macOS binds modifiers 9437184, focus-or-space.sh sends 8650752'
+mut space-key preflight.sh skhd/focus-or-space.sh \
+    'west) key=123 ;;' 'west) key=124 ;;' \
+    'west: macOS binds key 123, focus-or-space.sh sends 124'
 
 # The local files (decision 15). These rows break the committed .example, which
 # section 3 checks by the same rules as the real file, because a row cannot name a

@@ -10,8 +10,8 @@
 Y=/opt/homebrew/bin/yabai
 
 # --- the scripting addition --------------------------------------------------------
-# Needed for window opacity and for creating spaces; focusing a space works without
-# it here. It needs SIP partly off and, on macOS 15, patch-scripting-addition.sh
+# Needed for window opacity and for creating spaces. On macOS 27.2.1 space --focus
+# does nothing with or without it (decisions 6 and 16). It needs SIP partly off and, on macOS 15, patch-scripting-addition.sh
 # (decision 6). It loads as root through /private/etc/sudoers.d/yabai, which pins
 # yabai's SHA-256, so every `brew upgrade yabai` breaks this line until
 # MANUAL-TEST.md Round 6a steps 5 and 6 are re-run. -n fails at once instead of

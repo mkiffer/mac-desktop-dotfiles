@@ -21,6 +21,10 @@ not worth opening for a test. So this round is by hand.
 
 - [x] On a tiled space, `Ctrl-Opt-h` / `Ctrl-Opt-l` move focus between windows
       (2026-09-27). This proves skhd has Accessibility and reaches yabai.
+- [x] On the edge window of a space, `Ctrl-Opt-l` slides to the next space and
+      `Ctrl-Opt-h` back, with Ctrl and Opt still held (decision 16, 2026-12-15). The script
+      switches when run from a shell; this checks that the held keys do not spoil
+      the posted Cmd-fn-arrow.
 - [ ] Inside tmux, `Alt-h` / `Alt-l` still move between panes. skhd must not have
       taken them; preflight section 3 checks the file, and this checks the keyboard.
 - [ ] `Ctrl-Opt-f` fills the screen and returns; Ctrl-drag moves a window.
