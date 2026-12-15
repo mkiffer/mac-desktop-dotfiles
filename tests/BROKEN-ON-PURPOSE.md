@@ -344,3 +344,12 @@ The first two are rows in `tests/mutation-test.sh`. The last two mutate macOS's 
 preference, which the rig's scratch copy does not hold, as for the wallpaper rows.
 `skhd-meta` anchored on the old Ctrl-Opt-h line and now breaks Ctrl-Opt-j instead.
 All three rig rows were run: 3 killed, 0 not.
+
+## 2026-12-15 — the palette is Catppuccin Mocha
+
+`lib/desk-lib.sh` and the btop theme (now `btop/themes/catppuccin-mocha.theme`) took
+the cockpit's new hexes, name for name. `desk-cross`, `btop-hex` and `borders-hex`
+anchor on hex strings, so their anchors moved to the Mocha values: `CT_ORANGE`
+`#fab387` → `#fab386`, `main_bg` `#1e1e2e` → `#1e1e2f`, and the inserted literal is
+`0xfffab387`. The rows above that quote Outback Dusk hexes record what was run then.
+A full `tests/mutation-test.sh` run after the change: 32 killed, 0 not.

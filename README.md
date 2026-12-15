@@ -19,7 +19,7 @@ wholesale.
   [JankyBorders](https://github.com/FelixKratz/JankyBorders).
 - **A keys sheet**: Ctrl-Opt-/ shows every chord in a panel over any app, read from
   the config at each press, so it never goes stale.
-- **One palette**, Outback Dusk, shared by the bar, the border, the keys sheet and a
+- **One palette**, Catppuccin Mocha, shared by the bar, the border, the keys sheet and a
   btop theme.
 
 ## Requirements
@@ -52,7 +52,7 @@ Because the live paths are links, an edit in the repo is live on the next reload
 
 Then start the services: `yabai --start-service`, `skhd --start-service`,
 `brew services start sketchybar`, `brew services start borders`. For btop, set
-`color_theme = "outback-dusk"` in `~/.config/btop/btop.conf` (btop owns that file).
+`color_theme = "catppuccin-mocha"` in `~/.config/btop/btop.conf` (btop owns that file).
 
 **This Mac's own app keys are not in the repo.** Make yours from the examples:
 

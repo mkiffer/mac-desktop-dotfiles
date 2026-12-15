@@ -393,7 +393,7 @@ else
                         || bad "sketchybar has $n literal colours; take them from lib/desk-lib.sh"
 
     # btop cannot source bash, so it restates hexes; each must be one of desk-lib.sh's.
-    BTOP_THEME=btop/themes/outback-dusk.theme
+    BTOP_THEME=btop/themes/catppuccin-mocha.theme
     if [ ! -r "$REPO/$BTOP_THEME" ]; then
         skip "theme: $BTOP_THEME missing"
     else

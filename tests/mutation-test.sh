@@ -127,12 +127,12 @@ mut borders-relpath preflight.sh borders/bordersrc \
     '/opt/homebrew/bin/borders style=round' 'borders style=round' \
     'calls borders relative to PATH'
 mut borders-hex preflight.sh borders/bordersrc \
-    'active_color="$(desk_argb "$CT_ORANGE")"' 'active_color=0xfff5993f' \
+    'active_color="$(desk_argb "$CT_ORANGE")"' 'active_color=0xfffab387' \
     'literal colours; take them from lib/desk-lib.sh'
 
 # The palette and the shared library (preflight section 6).
 mut desk-cross preflight.sh lib/desk-lib.sh \
-    "CT_ORANGE='#f5993f'" "CT_ORANGE='#f5993e'" \
+    "CT_ORANGE='#fab387'" "CT_ORANGE='#fab386'" \
     'desk-lib.sh and claude-theme.sh disagree'
 mut desk-depth preflight.sh sketchybar/plugins/cpu.sh \
     '. "${BASH_SOURCE[0]%/*}/../../lib/desk-lib.sh"' '. "${BASH_SOURCE[0]%/*}/../lib/desk-lib.sh"' \
@@ -146,9 +146,9 @@ mut desk-name preflight.sh sketchybar/sketchybarrc \
 mut sb-hex preflight.sh sketchybar/sketchybarrc \
     'label.color="$(desk_argb "$CT_BLUE")"' 'label.color=0xff6f9ef2' \
     'sketchybar has 1 literal colours'
-mut btop-hex preflight.sh btop/themes/outback-dusk.theme \
-    'theme[main_bg]="#211f30"' 'theme[main_bg]="#211f31"' \
-    'has #211f31, which is not in lib/desk-lib.sh'
+mut btop-hex preflight.sh btop/themes/catppuccin-mocha.theme \
+    'theme[main_bg]="#1e1e2e"' 'theme[main_bg]="#1e1e2f"' \
+    'has #1e1e2f, which is not in lib/desk-lib.sh'
 # The keys sheet takes its palette by sourcing desk-lib.sh, so the source check
 # covers it like any other caller.
 mut keys-palette preflight.sh skhd/keys-sheet-toggle.sh \

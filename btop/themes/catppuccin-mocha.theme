@@ -1,0 +1,72 @@
+# Catppuccin Mocha for btop. btop cannot source a bash file, so this restates the
+# palette; every hex must be a CT_ colour from lib/desk-lib.sh (preflight section 6).
+# install.sh links ~/.config/btop/themes here. `color_theme` in
+# ~/.config/btop/btop.conf selects it; that file is btop's own, rewritten on exit.
+
+# CT_BG, CT_FG
+theme[main_bg]="#1e1e2e"
+theme[main_fg]="#cdd6f4"
+theme[title]="#cdd6f4"
+
+# Keyboard-shortcut letters: CT_BLUE, the focus colour, as fzf's hl uses it
+theme[hi_fg]="#89b4fa"
+
+# Selected process row: CT_SELECTION under CT_FG
+theme[selected_bg]="#585b70"
+theme[selected_fg]="#cdd6f4"
+
+# CT_COMMENT: inactive text
+theme[inactive_fg]="#7f849c"
+
+# Graph labels (CT_FG_DARK) and the empty part of meters (CT_BG_HL)
+theme[graph_text]="#bac2de"
+theme[meter_bg]="#313244"
+
+# Mini cpu graphs and detail text: CT_CYAN, info
+theme[proc_misc]="#89dceb"
+
+# Box outlines: CT_BORDER, as tmux's unfocused pane frame
+theme[cpu_box]="#6c7086"
+theme[mem_box]="#6c7086"
+theme[net_box]="#6c7086"
+theme[proc_box]="#6c7086"
+theme[div_line]="#6c7086"
+
+# Load gradients: green, yellow, red
+theme[temp_start]="#a6e3a1"
+theme[temp_mid]="#f9e2af"
+theme[temp_end]="#f38ba8"
+
+theme[cpu_start]="#a6e3a1"
+theme[cpu_mid]="#f9e2af"
+theme[cpu_end]="#f38ba8"
+
+theme[used_start]="#f9e2af"
+theme[used_mid]="#fab387"
+theme[used_end]="#f38ba8"
+
+theme[process_start]="#a6e3a1"
+theme[process_mid]="#f9e2af"
+theme[process_end]="#f38ba8"
+
+# Capacity gradients: teal to blue
+theme[free_start]="#94e2d5"
+theme[free_mid]="#89dceb"
+theme[free_end]="#89b4fa"
+
+theme[cached_start]="#89b4fa"
+theme[cached_mid]="#cba6f7"
+theme[cached_end]="#f5c2e7"
+
+theme[available_start]="#94e2d5"
+theme[available_mid]="#a6e3a1"
+theme[available_end]="#f9e2af"
+
+# Network: down is teal to blue, up is mauve to peach
+theme[download_start]="#94e2d5"
+theme[download_mid]="#89dceb"
+theme[download_end]="#89b4fa"
+
+theme[upload_start]="#cba6f7"
+theme[upload_mid]="#f5c2e7"
+theme[upload_end]="#fab387"

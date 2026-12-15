@@ -16,31 +16,31 @@ DESK_LIB_LOADED=1
 # app names included.
 export LC_ALL=C.UTF-8
 
-# The palette: Outback Dusk. A copy of the CT_ lines in the claude-cockpit repo's
+# The palette: Catppuccin Mocha. A copy of the CT_ lines in the claude-cockpit repo's
 # claude/hooks/lib/claude-theme.sh, kept so this repo works without the cockpit.
 # Preflight section 6 compares the two when the cockpit is installed; change a colour
 # in both in the same commit. Keep one NAME='#hex' per line: preflight parses that
 # shape.
-CT_BG='#211f30'        # terminal background
-CT_BG_DARK='#1a1926'   # sidebars, popups
-CT_BG_HL='#2c2940'     # current line
-CT_SELECTION='#4a3f6e' # visual selection, active tab
-CT_FG='#ecdfc8'        # body text
-CT_FG_DARK='#c8bba4'   # secondary text
-CT_DIM='#948cae'       # readable dim
-CT_COMMENT='#645e82'   # inert text
-CT_GUTTER='#3a3653'
-CT_BORDER='#4a4566'    # unfocused pane frame
+CT_BG='#1e1e2e'        # terminal background
+CT_BG_DARK='#181825'   # sidebars, popups
+CT_BG_HL='#313244'     # current line
+CT_SELECTION='#585b70' # visual selection, active tab
+CT_FG='#cdd6f4'        # body text
+CT_FG_DARK='#bac2de'   # secondary text
+CT_DIM='#9399b2'       # readable dim
+CT_COMMENT='#7f849c'   # comments, inactive text
+CT_GUTTER='#45475a'
+CT_BORDER='#6c7086'    # unfocused pane frame
 
-CT_BLUE='#6f9ef2'      # focus / primary
-CT_CYAN='#76c3db'      # info / prompt
-CT_MAGENTA='#bc9ae8'   # pointer / accent
-CT_GREEN='#a6c06a'     # success
-CT_YELLOW='#f2c94c'
-CT_ORANGE='#f5993f'    # attention
-CT_RED='#e5634d'       # error
-CT_PINK='#ec7f9c'      # cloud edges
-CT_TEAL='#5fa89a'      # river shadow
+CT_BLUE='#89b4fa'      # focus / primary
+CT_CYAN='#89dceb'      # info / prompt
+CT_MAGENTA='#cba6f7'   # pointer / accent
+CT_GREEN='#a6e3a1'     # success
+CT_YELLOW='#f9e2af'
+CT_ORANGE='#fab387'    # attention
+CT_RED='#f38ba8'       # error
+CT_PINK='#f5c2e7'      # pink
+CT_TEAL='#94e2d5'      # teal
 
 # desk_argb <#rrggbb> [alpha-hex] -> 0xAARRGGBB, the form sketchybar and borders take.
 desk_argb() { printf '0x%s%s' "${2:-ff}" "${1#\#}"; }
